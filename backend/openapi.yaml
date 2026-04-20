@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: VM Management Platform API
+  version: "1.0.0"
+  description: "OpenAPI specification for the VM Management backend (VM operations and VNC websocket)."
+servers:
+  - url: http://localhost:8000
+paths:
+  /vm/:
+    get:
+      summary: List virtual machines
+      tags:
+        - Virtual Machines
+      responses:
+        '200':
+          description: A list of VMs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VMListResponse'
+  /vm/{vmid}/status:
+    get:
+      summary: Get VM status
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: VM status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VMStatusResponse'
+        '404':
+          description: VM not found
+  /vm/create:
+    post:
+      summary: Create a new VM
+      tags:
+        - Virtual Machines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VMCreateRequest'
+      responses:
+        '200':
+          description: Creation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  vmid:
+                    type: string
+  /vm/{vmid}/start:
+    post:
+      summary: Start a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /vm/{vmid}/stop:
+    post:
+      summary: Stop a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Stopped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /vm/{vmid}/shutdown:
+    post:
+      summary: Shutdown a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Shutdown initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /vm/{vmid}/pause:
+    post:
+      summary: Pause a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /vm/{vmid}/resume:
+    post:
+      summary: Resume a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resumed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /vm/{vmid}/reboot:
+    post:
+      summary: Reboot a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rebooted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /vm/{vmid}:
+    delete:
+      summary: Delete a VM
+      tags:
+        - Virtual Machines
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '404':
+          description: VM not found
+  /ws/{vmid}:
+    get:
+      summary: VNC websocket proxy (upgrade)
+      tags:
+        - VNC WebSockets
+      parameters:
+        - name: vmid
+          in: path
+          required: true
+          schema:
+            type: string
+      description: |
+        This endpoint upgrades to a WebSocket connection and proxies to Proxmox's VNC websocket. OpenAPI does not natively model WebSocket frames; use a WebSocket-capable client to connect.
+      responses:
+        '101':
+          description: WebSocket handshake upgrade
+components:
+  schemas:
+    VMCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        memory:
+          type: integer
+          description: Memory in MB
+          default: 2048
+        cores:
+          type: integer
+          default: 1
+      required:
+        - name
+    VMStatusResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            vmid:
+              type: string
+            name:
+              type: string
+            status:
+              type: string
+            memory:
+              type: integer
+            cores:
+              type: integer
+    VMListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/VMStatusResponse'
+    ActionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: started
+security: []
